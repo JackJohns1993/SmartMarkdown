@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build Release
+        run: dotnet build SmartMarkdown.sln -c Release
+
+      - name: Run C# Unit Tests
+        run: dotnet run --project tests/SmartMarkdown.Tests/SmartMarkdown.Tests.csproj
+
+      - name: Run JS Engine Tests & Syntax Check
+        run: |
+          node -c src/SmartMarkdown.Desktop/wwwroot/js/editor.js
+          node -c src/SmartMarkdown.Desktop/wwwroot/js/app.js
+          node tests/engine-tests.js

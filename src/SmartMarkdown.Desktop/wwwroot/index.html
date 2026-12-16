@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="github">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartMarkdown</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="stylesheet" href="css/themes.css" />
+  <link rel="stylesheet" href="css/editor.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Typora Menu Bar -->
+    <header class="menubar" id="menubar">
+      <div class="menubar-left">
+        <img src="assets/logo.png" class="app-brand-logo" alt="SmartMarkdown" title="SmartMarkdown" />
+        <!-- 文件 File -->
+        <div class="menu-item" data-menu="file">
+          <button type="button" class="menu-trigger">文件(F)</button>
+          <div class="menu-dropdown">
+            <button type="button" class="menu-action" data-cmd="file:new"><span class="menu-label">新建</span><span class="menu-kbd">Ctrl+N</span></button>
+            <button type="button" class="menu-action" data-cmd="file:newWindow"><span class="menu-label">新建窗口</span><span class="menu-kbd">Ctrl+Shift+N</span></button>
+            <div class="menu-sep"></div>
+            <button type="button" class="menu-action" data-cmd="file:open"><span class="menu-label">打开文件...</span><span class="menu-kbd">Ctrl+O</span></button>
+            <button type="button" class="menu-action" data-cmd="folder:open"><span class="menu-label">打开文件夹...</span></button>
+            <div class="menu-submenu-wrap">
+              <button type="button" class="menu-action"><span class="menu-label">打开最近文件</span><span class="menu-kbd">▶</span></button>
+              <div class="menu-dropdown" id="recent-files-menu">
+                <div style="padding:6px 10px;color:var(--text-faint);font-size:12px;">暂无最近文件</div>
+              </div>
+            </div>
+            <div class="menu-sep"></div>
+            <button type="button" class="menu-action" data-cmd="file:save"><span class="menu-label">保存</span><span class="menu-kbd">Ctrl+S</span></button>
+            <button type="button" class="menu-action" data-cmd="file:saveAs"><span class="menu-label">另存为...</span><span class="menu-kbd">Ctrl+Shift+S</span></button>
+            <button type="button" class="menu-action" data-cmd="file:toggleAutoSave"><span class="menu-label"><span class="menu-check" id="chk-autosave"></span>自动保存</span></button>
+            <div class="menu-sep"></div>
+            <div class="menu-submenu-wrap">
+              <button type="button" class="menu-action"><span class="menu-label">导出</span><span class="menu-kbd">▶</span></button>
+              <div class="menu-dropdown">
+                <button type="button" class="menu-action" data-cmd="export:pdf"><span class="menu-label">PDF 文档 (.pdf)</span></button>
+                <button type="button" class="menu-action" data-cmd="export:html"><span class="menu-label">HTML 网页 (.html)</span></button>
+                <button type="button" class="menu-action" data-cmd="export:text"><span class="menu-label">纯文本 (.txt)</span></button>
+              </div>
+            </div>
+            <button type="button" class="menu-action" data-cmd="export:print"><span class="menu-label">打印...</span><span class="menu-kbd">Ctrl+P</span></button>
+            <div class="menu-sep"></div>
+            <button type="button" class="menu-action" data-cmd="app:prefs"><span class="menu-label">偏好设置...</span><span class="menu-kbd">Ctrl+,</span></button>
+          </div>
+        </div>
+
+        <!-- 编辑 Edit -->
+        <div class="menu-item" data-menu="edit">
+          <button type="button" class="menu-trigger">编辑(E)</button>
+          <div class="menu-dropdown">
+            <button type="button" class="menu-action" data-cmd="edit:undo"><span class="menu-label">撤销</span><span class="menu-kbd">Ctrl+Z</span></button>
+            <button type="button" class="menu-action" data-cmd="edit:redo"><span class="menu-label">重做</span><span class="menu-kbd">Ctrl+Y</span></button>
+            <div class="menu-sep"></div>
+            <button type="button" class="menu-action" data-cmd="edit:copyMd"><span class="menu-label">复制为 Markdown</span></button>
+            <button type="button" class="menu-action" data-cmd="edit:copyHtml"><span class="menu-label">复制为 HTML</span></button>
+            <button type="button" class="menu-action" data-cmd="edit:selectAll"><span class="menu-label">全选</span><span class="menu-kbd">Ctrl+A</span></button>
+            <div class="menu-sep"></div>
+            <button type="button" class="menu-action" data-cmd="edit:find"><span class="menu-label">查找...</span><span class="menu-kbd">Ctrl+F</span></button>
+            <button type="button" class="menu-action" data-cmd="edit:replace"><span class="menu-label">查找和替换...</span><span class="menu-kbd">Ctrl+H</span></button>
+          </div>
+        </div>
+
+        <!-- 段落 Paragraph -->
+        <div class="menu-item" data-menu="paragraph">
+          <button type="button" class="menu-trigger">段落(P)</button>
+          <div class="menu-dropdown">
+            <button type="button" class="menu-action" data-cmd="para:h1"><span class="menu-label">一级标题</span><span class="menu-kbd">Ctrl+1</span></button>
+            <button type="button" class="menu-action" data-cmd="para:h2"><span class="menu-label">二级标题</span><span class="menu-kbd">Ctrl+2</span></button>
+            <button type="button" class="menu-action" data-cmd="para:h3"><span class="menu-label">三级标题</span><span class="menu-kbd">Ctrl+3</span></button>
+            <button type="button" class="menu-action" data-cmd="para:h4"><span class="menu-label">四级标题</span><span class="menu-kbd">Ctrl+4</span></button>
+            <button type="button" class="menu-action" data-cmd="para:h5"><span class="menu-label">五级标题</span><span class="menu-kbd">Ctrl+5</span></button>
+            <button type="button" class="menu-action" data-cmd="para:h6"><span class="menu-label">六级标题</span><span class="menu-kbd">Ctrl+6</span></button>
+            <button type="button" class="menu-action" data-cmd="para:p"><span class="menu-label">正文段落</span><span class="menu-kbd">Ctrl+0</span></button>
+            <div class="menu-sep"></div>
+            <button type="button" class="menu-action" data-cmd="para:incHeading"><span class="menu-label">提升标题级别</span><span class="menu-kbd">Ctrl+=</span></button>
+            <button type="button" class="menu-action" data-cmd="para:decHeading"><span class="menu-label">降低标题级别</span><span class="menu-kbd">Ctrl+-</span></button>
+            <div class="menu-sep"></div>
+            <button type="button" class="menu-action" data-cmd="para:table"><span class="menu-label">插入表格...</span><span class="menu-kbd">Ctrl+T</span></button>
+            <button type="button" class="menu-action" data-cmd="para:code"><span class="menu-label">代码块</span><span class="menu-kbd">Ctrl+Shift+K</span></button>
+            <button type="button" class="menu-action" data-cmd="para:math"><span class="menu-label">数学公式块</span><span class="menu-kbd">Ctrl+Shift+M</span></button>
+            <button type="button" class="menu-action" data-cmd="para:mermaid"><span class="menu-label">Mermaid 图表</span></button>
+            <button type="button" class="menu-action" data-cmd="para:quote"><span class="menu-label">引用</span><span class="menu-kbd">Ctrl+Shift+Q</span></button>
+            <div class="menu-sep"></div>
+            <button type="button" class="menu-action" data-cmd="para:ol"><span class="menu-label">有序列表</span><span class="menu-kbd">Ctrl+Shift+[</span></button>
+            <button type="button" class="menu-action" data-cmd="para:ul"><span class="menu-label">无序列表</span><span class="menu-kbd">Ctrl+Shift+]</span></button>
+            <button type="button" class="menu-action" data-cmd="para:task"><span class="menu-label">任务列表</span><span class="menu-kbd">Ctrl+Shift+X</span></button>
+            <div class="menu-sep"></div>
+            <button type="button" class="menu-action" data-cmd="para:hr"><span class="menu-label">水平分割线</span></button>
+            <button type="button" class="menu-action" data-cmd="para:toc"><span class="menu-label">目录 [TOC]</span></button>
+            <button type="button" class="menu-action" data-cmd="para:frontmatter"><span class="menu-label">YAML Front Matter</span></button>
+          </div>
+        </div>
+
+        <!-- 格式 Format -->
+        <div class="menu-item" data-menu="format">
+          <button type="button" class="menu-trigger">格式(O)</button>
+          <div class="menu-dropdown">
+            <button type="button" class="menu-action" data-cmd="fmt:bold"><span class="menu-label">加粗</span><span class="menu-kbd">Ctrl+B</span></button>
+            <button type="button" class="menu-action" data-cmd="fmt:italic"><span class="menu-label">斜体</span><span class="menu-kbd">Ctrl+I</span></button>
+            <button type="button" class="menu-action" data-cmd="fmt:underline"><span class="menu-label">下划线</span><span class="menu-kbd">Ctrl+U</span></button>
+            <button type="button" class="menu-action" data-cmd="fmt:strike"><span class="menu-label">删除线</span><span class="menu-kbd">Alt+Shift+5</span></button>
+            <button type="button" class="menu-action" data-cmd="fmt:highlight"><span class="menu-label">高亮 ==text==</span></button>
+            <div class="menu-sep"></div>
+            <button type="button" class="menu-action" data-cmd="fmt:code"><span class="menu-label">行内代码</span><span class="menu-kbd">Ctrl+Shift+`</span></button>
+            <button type="button" class="menu-action" data-cmd="fmt:math"><span class="menu-label">行内公式 $...$</span></button>
+            <button type="button" class="menu-action" data-cmd="fmt:sup"><span class="menu-label">上标 ^sup^</span></button>
+            <button type="button" class="menu-action" data-cmd="fmt:sub"><span class="menu-label">下标 ~sub~</span></button>
+            <div class="menu-sep"></div>
+            <button type="button" class="menu-action" data-cmd="fmt:link"><span class="menu-label">超链接</span><span class="menu-kbd">Ctrl+K</span></button>
+            <button type="button" class="menu-action" data-cmd="fmt:image"><span class="menu-label">插入图片...</span><span class="menu-kbd">Ctrl+Shift+I</span></button>
+            <div class="menu-sep"></div>
+            <button type="button" class="menu-action" data-cmd="fmt:clear"><span class="menu-label">清除样式</span><span class="menu-kbd">Ctrl+\</span></button>
+          </div>
+        </div>
+
+        <!-- 视图 View -->
+        <div class="menu-item" data-menu="view">
+          <button type="button" class="menu-trigger">视图(V)</button>
+          <div class="menu-dropdown">
+            <button type="button" class="menu-action" data-cmd="view:toggleSidebar"><span class="menu-label"><span class="menu-check" id="chk-sidebar"></span>显示/隐藏侧边栏</span><span class="menu-kbd">Ctrl+Shift+L</span></button>
+            <button type="button" class="menu-action" data-cmd="view:tabOutline"><span class="menu-label">大纲</span><span class="menu-kbd">Ctrl+Shift+1</span></button>
+            <button type="button" class="menu-action" data-cmd="view:tabFiles"><span class="menu-label">文件列表</span><span class="menu-kbd">Ctrl+Shift+2</span></button>
+            <button type="button" class="menu-action" data-cmd="view:tabSearch"><span class="menu-label">全局搜索</span><span class="menu-kbd">Ctrl+Shift+F</span></button>
+            <div class="menu-sep"></div>
+            <button type="button" class="menu-action" data-cmd="view:sourceMode"><span class="menu-label"><span class="menu-check" id="chk-source"></span>源代码模式</span><span class="menu-kbd">Ctrl+/</span></button>
+            <button type="button" class="menu-action" data-cmd="view:focusMode"><span class="menu-label"><span class="menu-check" id="chk-focus"></span>专注模式</span><span class="menu-kbd">F8</span></button>
+            <button type="button" class="menu-action" data-cmd="view:typewriterMode"><span class="menu-label"><span class="menu-check" id="chk-typewriter"></span>打字机模式</span><span class="menu-kbd">F9</span></button>
+            <button type="button" class="menu-action" data-cmd="view:fullscreen"><span class="menu-label">全屏切换</span><span class="menu-kbd">F11</span></button>
+            <div class="menu-sep"></div>
+            <button type="button" class="menu-action" data-cmd="view:toggleStatusBar"><span class="menu-label"><span class="menu-check" id="chk-statusbar"></span>显示状态栏</span></button>
+            <button type="button" class="menu-action" data-cmd="view:zoomIn"><span class="menu-label">放大字体</span><span class="menu-kbd">Ctrl+Shift+=</span></button>
+            <button type="button" class="menu-action" data-cmd="view:zoomOut"><span class="menu-label">缩小字体</span><span class="menu-kbd">Ctrl+Shift+-</span></button>
+          </div>
+        </div>
+
+        <!-- 主题 Themes -->
+        <div class="menu-item" data-menu="themes">
+          <button type="button" class="menu-trigger">主题(T)</button>
+          <div class="menu-dropdown" style="max-height:78vh;overflow-y:auto;">
+            <div class="menu-group-label">浅色 / 护眼主题</div>
+            <button type="button" class="menu-action" data-theme-choice="github"><span class="menu-label"><span class="menu-check"></span>Github (经典白)</span></button>
+            <button type="button" class="menu-action" data-theme-choice="vue"><span class="menu-label"><span class="menu-check"></span>Vue (清新翠绿)</span></button>
+            <button type="button" class="menu-action" data-theme-choice="newsprint"><span class="menu-label"><span class="menu-check"></span>Newsprint (暖纸张)</span></button>
+            <button type="button" class="menu-action" data-theme-choice="pixyll"><span class="menu-label"><span class="menu-check"></span>Pixyll (优雅衬线)</span></button>
+            <button type="button" class="menu-action" data-theme-choice="whitey"><span class="menu-label"><span class="menu-check"></span>Whitey (极简素雅)</span></button>
+            <button type="button" class="menu-action" data-theme-choice="solarized-light"><span class="menu-label"><span class="menu-check"></span>Solarized Light (暖沙护眼)</span></button>
+            <button type="button" class="menu-action" data-theme-choice="matcha"><span class="menu-label"><span class="menu-check"></span>Matcha (抹茶森绿)</span></button>
+            <button type="button" class="menu-action" data-theme-choice="sakura"><span class="menu-label"><span class="menu-check"></span>Sakura (樱花粉)</span></button>
+            <div class="menu-sep"></div>
+            <div class="menu-group-label">深色 / 夜间主题</div>
+            <button type="button" class="menu-action" data-theme-choice="night"><span class="menu-label"><span class="menu-check"></span>Night (夜间深色)</span></button>
+            <button type="button" class="menu-action" data-theme-choice="gothic"><span class="menu-label"><span class="menu-check"></span>Gothic (深邃暗夜)</span></button>
+            <button type="button" class="menu-action" data-theme-choice="nord"><span class="menu-label"><span class="menu-check"></span>Nord (北欧极光)</span></button>
+            <button type="button" class="menu-action" data-theme-choice="dracula"><span class="menu-label"><span class="menu-check"></span>Dracula (德古拉暗紫)</span></button>
+            <button type="button" class="menu-action" data-theme-choice="onedark"><span class="menu-label"><span class="menu-check"></span>One Dark (经典暗黑)</span></button>
+            <button type="button" class="menu-action" data-theme-choice="solarized-dark"><span class="menu-label"><span class="menu-check"></span>Solarized Dark (深青护眼)</span></button>
+            <div class="menu-sep"></div>
+            <button type="button" class="menu-action" data-cmd="theme:bgSettings"><span class="menu-label">🖼️ 背景图片设置...</span></button>
+          </div>
+        </div>
+
+        <!-- 帮助 Help -->
+        <div class="menu-item" data-menu="help">
+          <button type="button" class="menu-trigger">帮助(H)</button>
+          <div class="menu-dropdown">
+            <button type="button" class="menu-action" data-cmd="help:guide"><span class="menu-label">Markdown 语法参考示例</span></button>
+            <button type="button" class="menu-action" data-cmd="help:shortcuts"><span class="menu-label">快捷键一览</span></button>
+            <div class="menu-sep"></div>
+            <button type="button" class="menu-action" data-cmd="help:about"><span class="menu-label">关于 SmartMarkdown</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menubar-right">
+        <button type="button" class="quick-btn" id="qbtn-image" title="插入图片 (Ctrl+Shift+I)">🖼️ 图片</button>
+        <button type="button" class="quick-btn" id="qbtn-save" title="保存 (Ctrl+S)">💾 保存</button>
+        <button type="button" class="quick-btn" id="qbtn-focus" title="专注模式 (F8)">🎯 专注</button>
+        <button type="button" class="quick-btn" id="qbtn-typewriter" title="打字机模式 (F9)">⌨️ 打字机</button>
+        <button type="button" class="quick-btn" id="qbtn-source" title="源代码模式 (Ctrl+/)">&lt;/&gt; 源码</button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <!-- Left Sidebar -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-tabs">
+          <button type="button" class="sidebar-tab active" data-tab="outline">大纲</button>
+          <button type="button" class="sidebar-tab" data-tab="files">文件</button>
+          <button type="button" class="sidebar-tab" data-tab="search">搜索</button>
+        </div>
+
+        <!-- Outline Panel -->
+        <div class="sidebar-panel active" id="panel-outline">
+          <div class="sidebar-scroll" id="outline-list">
+            <div class="sidebar-empty">文档中暂无标题</div>
+          </div>
+        </div>
+
+        <!-- Files Panel -->
+        <div class="sidebar-panel" id="panel-files">
+          <div class="sidebar-toolbar">
+            <span class="sidebar-folder-name" id="sidebar-folder-name">未打开文件夹</span>
+            <div class="sidebar-icon-btns">
+              <button type="button" class="icon-btn" id="btn-new-file-tree" title="新建 Markdown 文件">📄+</button>
+              <button type="button" class="icon-btn" id="btn-new-dir-tree" title="新建文件夹">📁+</button>
+              <button type="button" class="icon-btn" id="btn-refresh-tree" title="刷新">↻</button>
+              <button type="button" class="icon-btn" id="btn-open-folder" title="打开文件夹">📂</button>
+            </div>
+          </div>
+          <div class="sidebar-scroll" id="file-tree-container">
+            <div class="sidebar-empty">
+              尚未打开文件夹
+              <br />
+              <button type="button" id="btn-empty-open-folder">打开文件夹</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search Panel -->
+        <div class="sidebar-panel" id="panel-search">
+          <div class="search-box-wrap">
+            <input type="text" class="search-input" id="folder-search-input" placeholder="在当前文件夹中搜索..." />
+          </div>
+          <div class="sidebar-scroll" id="folder-search-results">
+            <div class="sidebar-empty">输入关键词按回车搜索文件夹内的 Markdown 文档</div>
+          </div>
+        </div>
+      </aside>
+
+      <div class="sidebar-resizer" id="sidebar-resizer"></div>
+
+      <!-- Editor Area -->
+      <main class="editor-main">
+        <div class="editor-bg-layer" id="editor-bg-layer" aria-hidden="true"></div>
+        <div class="editor-scroller" id="editor-scroller">
+          <div class="editor-content" id="editor-root" contenteditable="true" spellcheck="false"></div>
+        </div>
+
+        <div class="source-editor-wrap" id="source-editor-wrap">
+          <div class="source-gutter" id="source-gutter">1</div>
+          <textarea class="source-textarea" id="source-textarea" spellcheck="false" placeholder="在此输入 Markdown 源码..."></textarea>
+        </div>
+      </main>
+    </div>
+
+    <!-- Bottom Status Bar -->
+    <footer class="statusbar" id="statusbar">
+      <div class="status-group">
+        <button type="button" class="status-btn" id="sbtn-sidebar" title="切换侧边栏 (Ctrl+Shift+L)">☰ 侧边栏</button>
+        <button type="button" class="status-btn" id="sbtn-source" title="切换源代码模式 (Ctrl+/)">&lt;/&gt; 源代码模式</button>
+        <span id="status-file-info" style="color:var(--text-faint);">未命名</span>
+      </div>
+      <div class="status-group">
+        <span id="status-save-badge" style="color:var(--text-faint);"></span>
+        <button type="button" class="status-btn" id="sbtn-wordcount" title="点击查看详细统计">0 字</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Floating Table Toolbar -->
+  <div class="floating-bar table-toolbar" id="table-toolbar">
+    <button type="button" data-taction="row-above" title="上方插行">+↑行</button>
+    <button type="button" data-taction="row-below" title="下方插行">+↓行</button>
+    <button type="button" data-taction="row-del" title="删除当前行">-行</button>
+    <span class="t-sep"></span>
+    <button type="button" data-taction="col-left" title="左侧插列">+←列</button>
+    <button type="button" data-taction="col-right" title="右侧插列">+→列</button>
+    <button type="button" data-taction="col-del" title="删除当前列">-列</button>
+    <span class="t-sep"></span>
+    <button type="button" data-taction="align-left" title="左对齐">⫷</button>
+    <button type="button" data-taction="align-center" title="居中对齐">⫸</button>
+    <button type="button" data-taction="align-right" title="右对齐">⫸R</button>
+    <span class="t-sep"></span>
+    <button type="button" data-taction="table-del" title="删除整个表格" style="color:#cf222e;">🗑</button>
+  </div>
+
+  <!-- Find & Replace Bar -->
+  <div class="find-bar" id="find-bar">
+    <div class="find-row">
+      <input type="text" id="find-input" placeholder="查找内容..." />
+      <span class="find-count" id="find-count">0/0</span>
+      <button type="button" class="find-toggle" id="find-case-btn" title="区分大小写">Aa</button>
+      <button type="button" class="icon-btn" id="find-prev-btn" title="上一个">↑</button>
+      <button type="button" class="icon-btn" id="find-next-btn" title="下一个">↓</button>
+      <button type="button" class="icon-btn" id="find-close-btn" title="关闭 (Esc)">✕</button>
+    </div>
+    <div class="find-row" id="replace-row">
+      <input type="text" id="replace-input" placeholder="替换为..." />
+      <button type="button" class="btn" id="replace-one-btn" style="padding:4px 8px;font-size:12px;">替换</button>
+      <button type="button" class="btn" id="replace-all-btn" style="padding:4px 8px;font-size:12px;">全部替换</button>
+    </div>
+  </div>
+
+  <!-- Link Edit Popover -->
+  <div class="inline-popover" id="link-popover">
+    <label>显示文本 <input type="text" id="link-text-input" /></label>
+    <label>链接地址 <input type="text" id="link-url-input" placeholder="https://..." /></label>
+    <div class="inline-popover-actions">
+      <button type="button" class="btn" id="link-open-btn">打开</button>
+      <button type="button" class="btn" id="link-unlink-btn">移除链接</button>
+      <button type="button" class="btn btn-primary" id="link-save-btn">确定</button>
+    </div>
+  </div>
+
+  <!-- Image Edit Popover -->
+  <div class="inline-popover" id="image-popover">
+    <label>图片描述 (Alt) <input type="text" id="img-alt-input" /></label>
+    <label>图片路径 / URL <input type="text" id="img-src-input" /></label>
+    <div class="inline-popover-actions" style="justify-content:space-between;">
+      <div style="display:flex;gap:4px;">
+        <button type="button" class="btn img-size-btn" data-size="25%" style="padding:3px 6px;font-size:11px;">25%</button>
+        <button type="button" class="btn img-size-btn" data-size="50%" style="padding:3px 6px;font-size:11px;">50%</button>
+        <button type="button" class="btn img-size-btn" data-size="75%" style="padding:3px 6px;font-size:11px;">75%</button>
+        <button type="button" class="btn img-size-btn" data-size="100%" style="padding:3px 6px;font-size:11px;">100%</button>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn" id="img-del-btn" style="color:#cf222e;">删除</button>
+        <button type="button" class="btn btn-primary" id="img-save-btn">应用</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inline Math Edit Popover -->
+  <div class="inline-popover" id="inline-math-popover">
+    <label>行内公式 LaTeX ($...$) <input type="text" id="inline-math-input" style="font-family:var(--font-mono);" /></label>
+    <div class="inline-popover-actions">
+      <button type="button" class="btn btn-primary" id="inline-math-done-btn">完成</button>
+    </div>
+  </div>
+
+  <!-- Word Count Popover -->
+  <div class="stats-popover" id="stats-popover">
+    <div style="font-weight:700;margin-bottom:8px;border-bottom:1px solid var(--border-light);padding-bottom:6px;">文档统计</div>
+    <div class="stats-row"><span>字数 / 词数</span><strong id="stat-words">0</strong></div>
+    <div class="stats-row"><span>字符数（含空格）</span><strong id="stat-chars">0</strong></div>
+    <div class="stats-row"><span>字符数（不含空格）</span><strong id="stat-chars-no-space">0</strong></div>
+    <div class="stats-row"><span>行数</span><strong id="stat-lines">0</strong></div>
+    <div class="stats-row"><span>段落数</span><strong id="stat-paras">0</strong></div>
+    <div class="stats-row"><span>预计阅读时间</span><strong id="stat-read">1 分钟</strong></div>
+  </div>
+
+  <!-- Insert Table Modal -->
+  <div class="modal-backdrop" id="table-modal">
+    <div class="modal-card" style="width:340px;">
+      <div class="modal-header"><span>插入表格</span><button type="button" class="icon-btn" data-close-modal="table-modal">✕</button></div>
+      <div class="modal-body">
+        <div class="pref-field"><span>行数</span><input type="number" id="table-rows-input" min="2" max="40" value="3" /></div>
+        <div class="pref-field"><span>列数</span><input type="number" id="table-cols-input" min="1" max="20" value="3" /></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" data-close-modal="table-modal">取消</button>
+        <button type="button" class="btn btn-primary" id="table-insert-confirm">插入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Preferences Modal -->
+  <div class="modal-backdrop" id="prefs-modal">
+    <div class="modal-card">
+      <div class="modal-header"><span>偏好设置</span><button type="button" class="icon-btn" data-close-modal="prefs-modal">✕</button></div>
+      <div class="modal-body">
+        <div class="pref-field">
+          <span>外观主题</span>
+          <select id="pref-theme">
+            <optgroup label="浅色 / 护眼主题">
+              <option value="github">Github (经典白)</option>
+              <option value="vue">Vue (清新翠绿)</option>
+              <option value="newsprint">Newsprint (暖纸张)</option>
+              <option value="pixyll">Pixyll (优雅衬线)</option>
+              <option value="whitey">Whitey (极简素雅)</option>
+              <option value="solarized-light">Solarized Light (暖沙护眼)</option>
+              <option value="matcha">Matcha (抹茶森绿)</option>
+              <option value="sakura">Sakura (樱花粉)</option>
+            </optgroup>
+            <optgroup label="深色 / 夜间主题">
+              <option value="night">Night (夜间深色)</option>
+              <option value="gothic">Gothic (深邃暗夜)</option>
+              <option value="nord">Nord (北欧极光)</option>
+              <option value="dracula">Dracula (德古拉暗紫)</option>
+              <option value="onedark">One Dark (经典暗黑)</option>
+              <option value="solarized-dark">Solarized Dark (深青护眼)</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="pref-field">
+          <span>编辑器背景图片</span>
+          <button type="button" class="btn" id="pref-open-bg-btn">背景图片设置...</button>
+        </div>
+        <div class="pref-field"><span>正文字号 (px)</span><input type="number" id="pref-fontsize" min="12" max="28" value="16" /></div>
+        <div class="pref-field"><span>行高倍数</span><input type="number" id="pref-lineheight" min="1.2" max="2.4" step="0.05" value="1.65" /></div>
+        <div class="pref-field"><span>编辑区最大宽度 (px)</span><input type="number" id="pref-maxwidth" min="580" max="1400" step="20" value="860" /></div>
+        <div class="pref-field"><span>自动保存</span><input type="checkbox" id="pref-autosave" /></div>
+        <div class="pref-field"><span>代码块显示行号</span><input type="checkbox" id="pref-codelines" checked /></div>
+        <div class="pref-field">
+          <span>粘贴/拖入图片保存方式</span>
+          <select id="pref-imgmode">
+            <option value="assets">复制到 ./assets 文件夹</option>
+            <option value="same-folder">复制到文档同级目录</option>
+            <option value="base64">内嵌 Base64 编码</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-close-modal="prefs-modal">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shortcuts Modal -->
+  <div class="modal-backdrop" id="shortcuts-modal">
+    <div class="modal-card">
+      <div class="modal-header"><span>快捷键一览</span><button type="button" class="icon-btn" data-close-modal="shortcuts-modal">✕</button></div>
+      <div class="modal-body">
+        <table class="kbd-table">
+          <tr><td>新建 / 打开 / 保存 / 另存为</td><td>Ctrl+N / O / S / Shift+S</td></tr>
+          <tr><td>查找 / 替换</td><td>Ctrl+F / Ctrl+H</td></tr>
+          <tr><td>一级至六级标题 / 正文</td><td>Ctrl+1..6 / Ctrl+0</td></tr>
+          <tr><td>加粗 / 斜体 / 下划线 / 删除线</td><td>Ctrl+B / I / U / Alt+Shift+5</td></tr>
+          <tr><td>行内代码 / 超链接 / 插入图片</td><td>Ctrl+Shift+` / Ctrl+K / Ctrl+Shift+I</td></tr>
+          <tr><td>表格 / 代码块 / 数学块 / 引用</td><td>Ctrl+T / Shift+K / Shift+M / Shift+Q</td></tr>
+          <tr><td>有序 / 无序 / 任务列表</td><td>Ctrl+Shift+[ / ] / X</td></tr>
+          <tr><td>切换侧边栏 / 源代码模式</td><td>Ctrl+Shift+L / Ctrl+/</td></tr>
+          <tr><td>专注模式 / 打字机模式 / 全屏</td><td>F8 / F9 / F11</td></tr>
+        </table>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-close-modal="shortcuts-modal">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Unsaved Modal -->
+  <div class="modal-backdrop" id="unsaved-modal">
+    <div class="modal-card" style="width:380px;">
+      <div class="modal-header"><span>未保存的更改</span></div>
+      <div class="modal-body">
+        <div id="unsaved-message" style="line-height:1.6;">当前文档有未保存的更改，是否保存？</div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="unsaved-cancel-btn">取消</button>
+        <button type="button" class="btn" id="unsaved-discard-btn" style="color:#cf222e;">不保存</button>
+        <button type="button" class="btn btn-primary" id="unsaved-save-btn">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Insert Image Modal (URL / Local / Clipboard) -->
+  <div class="modal-backdrop" id="insert-image-modal">
+    <div class="modal-card" style="width:520px;">
+      <div class="modal-header">
+        <span>插入图片</span>
+        <button type="button" class="icon-btn" data-close-modal="insert-image-modal">✕</button>
+      </div>
+      <div class="img-modal-tabs">
+        <button type="button" class="img-tab-btn active" data-imgtab="url">🔗 网络链接 (URL)</button>
+        <button type="button" class="img-tab-btn" data-imgtab="local">📁 本地图片</button>
+        <button type="button" class="img-tab-btn" data-imgtab="clipboard">📋 剪贴板图片</button>
+      </div>
+      <div class="modal-body">
+        <!-- Tab 1: URL -->
+        <div class="img-tab-panel active" id="img-panel-url">
+          <div class="img-field">
+            <label for="img-modal-url-input">图片链接地址 (URL)</label>
+            <input type="text" id="img-modal-url-input" class="search-input" placeholder="https://example.com/image.png" />
+          </div>
+          <div class="img-field-row">
+            <div class="img-field" style="flex:1;">
+              <label for="img-modal-url-alt">图片描述 (Alt)</label>
+              <input type="text" id="img-modal-url-alt" class="search-input" placeholder="可选，如：架构图" />
+            </div>
+            <div class="img-field" style="flex:1;">
+              <label for="img-modal-url-title">悬停提示 (Title)</label>
+              <input type="text" id="img-modal-url-title" class="search-input" placeholder="可选" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Local File -->
+        <div class="img-tab-panel" id="img-panel-local">
+          <div class="img-dropzone" id="img-local-dropzone">
+            <div style="font-size:24px;margin-bottom:4px;">🖼️</div>
+            <div style="font-weight:600;">点击选择本地已有图片，或将图片拖入此处</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">支持 PNG、JPG、JPEG、GIF、WebP、SVG、BMP</div>
+            <button type="button" class="btn btn-primary" id="img-local-browse-btn" style="margin-top:10px;">浏览本地图片...</button>
+          </div>
+          <div class="img-field-row">
+            <div class="img-field" style="flex:1;">
+              <label for="img-modal-local-mode">保存方式</label>
+              <select id="img-modal-local-mode" class="search-input">
+                <option value="auto">跟随偏好设置</option>
+                <option value="assets">复制到 ./assets 文件夹</option>
+                <option value="same-folder">复制到文档同级目录</option>
+                <option value="reference">保留原路径引用（不复制）</option>
+                <option value="base64">内嵌为 Base64</option>
+              </select>
+            </div>
+            <div class="img-field" style="flex:1;">
+              <label for="img-modal-local-alt">图片描述 (Alt)</label>
+              <input type="text" id="img-modal-local-alt" class="search-input" placeholder="图片说明" />
+            </div>
+          </div>
+          <div class="img-field">
+            <label for="img-modal-local-path">图片路径 / 引用结果</label>
+            <input type="text" id="img-modal-local-path" class="search-input" placeholder="尚未选择图片（也可直接输入本地路径）" />
+          </div>
+        </div>
+
+        <!-- Tab 3: Clipboard -->
+        <div class="img-tab-panel" id="img-panel-clipboard">
+          <div class="img-clipboard-bar">
+            <span id="img-clipboard-status" style="font-size:12.5px;color:var(--text-muted);">点击右侧按钮读取系统剪贴板中的截图、复制的图片文件或图片链接</span>
+            <button type="button" class="btn" id="img-clipboard-read-btn">读取剪贴板</button>
+          </div>
+          <div class="img-field-row">
+            <div class="img-field" style="flex:1;">
+              <label for="img-modal-clip-mode">保存方式</label>
+              <select id="img-modal-clip-mode" class="search-input">
+                <option value="auto">跟随偏好设置</option>
+                <option value="assets">保存到 ./assets 文件夹</option>
+                <option value="same-folder">保存到文档同级目录</option>
+                <option value="base64">内嵌为 Base64</option>
+              </select>
+            </div>
+            <div class="img-field" style="flex:1;">
+              <label for="img-modal-clip-alt">图片描述 (Alt)</label>
+              <input type="text" id="img-modal-clip-alt" class="search-input" value="image" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Shared Live Preview -->
+        <div class="img-preview-box" id="img-modal-preview-box">
+          <span class="img-preview-placeholder" id="img-modal-preview-hint">图片预览区域</span>
+          <img id="img-modal-preview-img" alt="预览" style="display:none;" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" data-close-modal="insert-image-modal">取消</button>
+        <button type="button" class="btn btn-primary" id="img-modal-insert-btn">插入到正文</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Editor Right-Click Context Menu -->
+  <div class="context-menu" id="editor-context-menu">
+    <button type="button" class="menu-action" data-ctx="fmt:image"><span class="menu-label">🖼️ 插入图片 (URL / 本地 / 剪贴板)...</span><span class="menu-kbd">Ctrl+Shift+I</span></button>
+    <button type="button" class="menu-action" data-ctx="fmt:pasteImage"><span class="menu-label">📋 从剪贴板粘贴图片</span></button>
+    <div class="menu-sep"></div>
+    <button type="button" class="menu-action" data-ctx="fmt:bold"><span class="menu-label">加粗</span><span class="menu-kbd">Ctrl+B</span></button>
+    <button type="button" class="menu-action" data-ctx="fmt:italic"><span class="menu-label">斜体</span><span class="menu-kbd">Ctrl+I</span></button>
+    <button type="button" class="menu-action" data-ctx="fmt:code"><span class="menu-label">行内代码</span><span class="menu-kbd">Ctrl+Shift+`</span></button>
+    <button type="button" class="menu-action" data-ctx="fmt:link"><span class="menu-label">插入超链接</span><span class="menu-kbd">Ctrl+K</span></button>
+    <div class="menu-sep"></div>
+    <button type="button" class="menu-action" data-ctx="para:table"><span class="menu-label">插入表格...</span><span class="menu-kbd">Ctrl+T</span></button>
+    <button type="button" class="menu-action" data-ctx="para:code"><span class="menu-label">插入代码块</span><span class="menu-kbd">Ctrl+Shift+K</span></button>
+    <div class="menu-sep"></div>
+    <button type="button" class="menu-action" data-ctx="edit:copyMd"><span class="menu-label">复制为 Markdown</span></button>
+    <button type="button" class="menu-action" data-ctx="edit:selectAll"><span class="menu-label">全选</span><span class="menu-kbd">Ctrl+A</span></button>
+  </div>
+
+  <!-- Simple Prompt Modal (for Create / Rename) -->
+  <div class="modal-backdrop" id="prompt-modal">
+    <div class="modal-card" style="width:360px;">
+      <div class="modal-header"><span id="prompt-title">输入名称</span><button type="button" class="icon-btn" data-close-modal="prompt-modal">✕</button></div>
+      <div class="modal-body">
+        <input type="text" id="prompt-input" class="search-input" />
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" data-close-modal="prompt-modal">取消</button>
+        <button type="button" class="btn btn-primary" id="prompt-ok-btn">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Background Image Settings Modal -->
+  <div class="modal-backdrop" id="bg-modal">
+    <div class="modal-card" style="width:500px;">
+      <div class="modal-header">
+        <span>背景图片设置</span>
+        <button type="button" class="icon-btn" data-close-modal="bg-modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="img-field">
+          <label for="bg-url-input">背景图片路径或网络 URL</label>
+          <div style="display:flex;gap:6px;">
+            <input type="text" id="bg-url-input" class="search-input" placeholder="输入本地图片路径、网络 URL 或选择下方预设" />
+            <button type="button" class="btn" id="bg-pick-btn" style="white-space:nowrap;">浏览本地...</button>
+          </div>
+        </div>
+
+        <div class="img-field">
+          <label>内置氛围渐变预设</label>
+          <div class="bg-preset-row">
+            <button type="button" class="bg-preset-chip" data-bg-preset="" title="清除背景">无背景</button>
+            <button type="button" class="bg-preset-chip" data-bg-preset="gradient:mist" style="background:linear-gradient(135deg,#e0f2fe,#ede9fe,#fce7f3);color:#1e293b;">晨雾柔光</button>
+            <button type="button" class="bg-preset-chip" data-bg-preset="gradient:warm" style="background:linear-gradient(135deg,#fef3c7,#fde68a,#ffedd5);color:#451a03;">暖阳纸韵</button>
+            <button type="button" class="bg-preset-chip" data-bg-preset="gradient:aurora" style="background:linear-gradient(135deg,#0f172a,#1e3a5f,#312e81);color:#f8fafc;">极光深夜</button>
+            <button type="button" class="bg-preset-chip" data-bg-preset="gradient:forest" style="background:linear-gradient(135deg,#d1fae5,#a7f3d0,#e0f2fe);color:#064e3b;">森系护眼</button>
+          </div>
+        </div>
+
+        <div class="pref-field">
+          <span>背景图片透明度 (<span id="bg-opacity-val">35%</span>)</span>
+          <input type="range" id="bg-opacity-range" min="5" max="100" value="35" style="width:190px;" />
+        </div>
+        <div class="pref-field">
+          <span>背景模糊度 (<span id="bg-blur-val">0px</span>)</span>
+          <input type="range" id="bg-blur-range" min="0" max="20" value="0" style="width:190px;" />
+        </div>
+        <div class="pref-field">
+          <span>正文纸张底板不透明度 (<span id="bg-paper-val">88%</span>)</span>
+          <input type="range" id="bg-paper-range" min="0" max="100" value="88" style="width:190px;" />
+        </div>
+        <div class="pref-field">
+          <span>图片适配方式</span>
+          <select id="bg-size-select">
+            <option value="cover">铺满窗口 (Cover)</option>
+            <option value="contain">完整适应 (Contain)</option>
+            <option value="repeat">平铺纹理 (Repeat)</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content:space-between;">
+        <button type="button" class="btn" id="bg-clear-btn" style="color:#cf222e;">清除背景图</button>
+        <button type="button" class="btn btn-primary" data-close-modal="bg-modal">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- File Drag & Drop Overlay -->
+  <div class="file-drop-overlay" id="file-drop-overlay">
+    <div class="file-drop-card">
+      <div class="file-drop-icon">📂</div>
+      <div class="file-drop-title">松开鼠标以打开文件或文件夹</div>
+      <div class="file-drop-sub">支持拖放 Markdown / 文本文件直接打开、拖放文件夹到侧边栏、或拖放图片插入正文</div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="js/syntax-highlight.js"></script>
+  <script src="js/math-renderer.js"></script>
+  <script src="js/mermaid-renderer.js"></script>
+  <script src="js/markdown-engine.js"></script>
+  <script src="js/editor.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
