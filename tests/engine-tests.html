@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>SmartMarkdown Engine Tests</title>
+</head>
+<body>
+  <pre id="test-output">Running...</pre>
+  <div id="scratch-dom" style="display:none"></div>
+
+  <script src="../src/SmartMarkdown.Desktop/wwwroot/js/syntax-highlight.js"></script>
+  <script src="../src/SmartMarkdown.Desktop/wwwroot/js/math-renderer.js"></script>
+  <script src="../src/SmartMarkdown.Desktop/wwwroot/js/mermaid-renderer.js"></script>
+  <script src="../src/SmartMarkdown.Desktop/wwwroot/js/markdown-engine.js"></script>
+  <script>
+    (function () {
+      const results = [];
+      let passed = 0;
+      let failed = 0;
+
+      function assert(cond, name) {
+        if (cond) {
+          passed++;
+          results.push('PASS: ' + name);
+        } else {
+          failed++;
+          results.push('FAIL: ' + name);
+        }
+      }
+
+      // 1. Parse & serialize round-trip test
+      const sampleMd = [
+        '---',
+        'title: Test Doc',
+        '---',
+        '',
+        '# Heading One',
+        '',
+        'Paragraph with **bold**, *italic*, ~~strike~~, ==mark==, `code`, <u>under</u>, ^sup^, ~sub~, and [link](https://example.com).',
+        '',
+        '> [!NOTE]',
+        '> Callout body',
+        '',
+        '- Item 1',
+        '  - Subitem',
+        '',
+        '- [x] Done task',
+        '- [ ] Todo task',
+        '',
+        '| Col A | Col B |',
+        '| :--- | :---: |',
+        '| val1 | val2 |',
+        '',
+        '```javascript',
+        'const x = 42;',
+        '```',
+        '',
+        '$$',
+        '\\frac{a}{b}',
+        '$$',
+        '',
+        '---',
+        '',
+        '[TOC]'
+      ].join('\n');
+
+      const { html, headings } = window.MarkdownEngine.parseToHtml(sampleMd);
+      const scratch = document.getElementById('scratch-dom');
+      scratch.innerHTML = html;
+
+      assert(headings.length === 1 && headings[0].text === 'Heading One', 'extracts heading for outline');
+      assert(scratch.querySelector('h1') !== null, 'renders h1');
+      assert(scratch.querySelector('strong')?.textContent === 'bold', 'renders bold');
+      assert(scratch.querySelector('em')?.textContent === 'italic', 'renders italic');
+      assert(scratch.querySelector('del')?.textContent === 'strike', 'renders strikethrough');
+      assert(scratch.querySelector('mark')?.textContent === 'mark', 'renders highlight');
+      assert(scratch.querySelector('u')?.textContent === 'under', 'renders underline');
+      assert(scratch.querySelector('blockquote.md-callout[data-callout="NOTE"]') !== null, 'renders callout');
+      assert(scratch.querySelectorAll('li.md-task-item').length === 2, 'renders task items');
+      assert(scratch.querySelector('table.md-table') !== null, 'renders table');
+      assert(scratch.querySelector('.md-code-block[data-lang="javascript"]') !== null, 'renders code block');
+      assert(scratch.querySelector('.md-math-block math') !== null, 'renders math block with MathML');
+
+      const roundTrip = window.MarkdownEngine.serializeFromDom(scratch);
+      assert(roundTrip.includes('title: Test Doc'), 'serializes frontmatter');
+      assert(roundTrip.includes('# Heading One'), 'serializes heading');
+      assert(roundTrip.includes('**bold**') && roundTrip.includes('*italic*') && roundTrip.includes('==mark=='), 'serializes inline formatting');
+      assert(roundTrip.includes('> [!NOTE]'), 'serializes callout');
+      assert(roundTrip.includes('- [x] Done task') && roundTrip.includes('- [ ] Todo task'), 'serializes task list');
+      assert(roundTrip.includes('| :--- | :---: |'), 'serializes table alignment');
+      assert(roundTrip.includes('```javascript\nconst x = 42;\n```'), 'serializes code fence');
+      assert(roundTrip.includes('$$\n\\frac{a}{b}\n$$'), 'serializes math block');
+      assert(roundTrip.includes('[TOC]'), 'serializes [TOC]');
+
+      // 2. Stats
+      const stats = window.MarkdownEngine.countStats('你好 world 测试');
+      assert(stats.words === 5, 'counts CJK + Latin words accurately (got ' + stats.words + ')');
+
+      // 3. MathRenderer
+      const m1 = window.MathRenderer.renderDisplay('\\sum_{i=1}^n \\sqrt{x_i} + \\begin{pmatrix}1 & 2 \\\\ 3 & 4\\end{pmatrix}');
+      assert(m1.includes('<munderover>') && m1.includes('<msqrt>') && m1.includes('<mtable>'), 'MathRenderer handles sum, sqrt, matrix');
+
+      // 4. MermaidRenderer
+      const mm1 = window.MermaidRenderer.render('flowchart TD\nA[Start] --> B{Check}');
+      assert(mm1.includes('<svg') && mm1.includes('Start') && mm1.includes('Check'), 'MermaidRenderer renders flowchart SVG');
+      const mm2 = window.MermaidRenderer.render('sequenceDiagram\nAlice->>Bob: Hi');
+      assert(mm2.includes('<svg') && mm2.includes('Alice') && mm2.includes('Bob'), 'MermaidRenderer renders sequence SVG');
+      const mm3 = window.MermaidRenderer.render('pie title Pets\n"Dogs": 60\n"Cats": 40');
+      assert(mm3.includes('<svg') && mm3.includes('60.0%'), 'MermaidRenderer renders pie SVG');
+
+      // 5. SyntaxHighlighter
+      const hl = window.SyntaxHighlighter.highlight('const a = "hi"; // c', 'js');
+      assert(hl.includes('hl-keyword') && hl.includes('hl-string') && hl.includes('hl-comment'), 'SyntaxHighlighter highlights tokens');
+
+      document.getElementById('test-output').textContent =
+        results.join('\n') + `\n\nSUMMARY: ${passed} passed, ${failed} failed`;
+    })();
+  </script>
+</body>
+</html>
